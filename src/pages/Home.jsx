@@ -11,6 +11,8 @@ import {
   UserCheck
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import heroImage from '../assets/police_hero.png';
+import caseFileImage from '../assets/case_file.png';
 
 const Home = () => {
   return (
@@ -37,35 +39,40 @@ const Home = () => {
               </Link>
             </div>
           </div>
-          
-          <div className="hero-features animate-fade-in" style={{ animationDelay: '0.2s' }}>
-            <div className="feature-card">
-              <div className="feature-icon-box">
-                <Lock size={28} />
-              </div>
-              <div>
-                <h3>Secure Reporting</h3>
-                <p>End-to-end encrypted complaint submission.</p>
-              </div>
+          <div className="hero-right-side" style={{ display: 'flex', flexDirection: 'column', gap: '30px', alignItems: 'center' }}>
+            <div className="hero-illustration animate-fade-in" style={{ animationDelay: '0.1s' }}>
+               <img src={heroImage} alt="Secure Community Shield" style={{ width: '100%', maxWidth: '450px', height: 'auto', borderRadius: '20px', boxShadow: '0 0 40px rgba(139, 92, 246, 0.3)' }} />
             </div>
             
-            <div className="feature-card">
-              <div className="feature-icon-box" style={{ background: 'rgba(139, 92, 246, 0.1)', color: 'var(--accent-purple)' }}>
-                <Clock size={28} />
+            <div className="hero-features animate-fade-in" style={{ animationDelay: '0.2s', width: '100%', display: 'flex', flexDirection: 'row', gap: '16px', justifyContent: 'center' }}>
+              <div className="feature-card" style={{ flex: '1', padding: '16px', flexDirection: 'column', alignItems: 'flex-start', gap: '12px' }}>
+                <div className="feature-icon-box" style={{ width: '40px', height: '40px' }}>
+                  <Lock size={20} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1rem' }}>Secure Reporting</h3>
+                  <p style={{ fontSize: '0.8rem' }}>End-to-end encrypted.</p>
+                </div>
               </div>
-              <div>
-                <h3>Real-time Tracking</h3>
-                <p>Track investigation progress anytime.</p>
+              
+              <div className="feature-card" style={{ flex: '1', padding: '16px', flexDirection: 'column', alignItems: 'flex-start', gap: '12px' }}>
+                <div className="feature-icon-box" style={{ width: '40px', height: '40px', background: 'rgba(139, 92, 246, 0.1)', color: 'var(--accent-purple)' }}>
+                  <Clock size={20} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1rem' }}>Live Tracking</h3>
+                  <p style={{ fontSize: '0.8rem' }}>Track progress anytime.</p>
+                </div>
               </div>
-            </div>
-            
-            <div className="feature-card">
-              <div className="feature-icon-box">
-                <Zap size={28} />
-              </div>
-              <div>
-                <h3>Fast Police Response</h3>
-                <p>Automatically routed to the nearest station.</p>
+              
+              <div className="feature-card" style={{ flex: '1', padding: '16px', flexDirection: 'column', alignItems: 'flex-start', gap: '12px' }}>
+                <div className="feature-icon-box" style={{ width: '40px', height: '40px' }}>
+                  <Zap size={20} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1rem' }}>Fast Response</h3>
+                  <p style={{ fontSize: '0.8rem' }}>Auto-routed to station.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -112,6 +119,39 @@ const Home = () => {
                 <p>Citizens receive real-time updates and track investigation status through their dashboard.</p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Security Features Section */}
+      <section className="security-section section-padding" style={{ position: 'relative', overflow: 'hidden' }}>
+        <div className="container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '60px', alignItems: 'center' }}>
+          <div className="security-image animate-fade-in" style={{ animationDelay: '0.1s' }}>
+             <img src={caseFileImage} alt="Secure Case File" style={{ width: '100%', maxWidth: '500px', height: 'auto', borderRadius: '20px', boxShadow: '0 0 50px rgba(59, 130, 246, 0.2)' }} />
+          </div>
+          
+          <div className="security-content animate-fade-in" style={{ animationDelay: '0.2s' }}>
+            <h2 className="section-title" style={{ marginBottom: '24px', textAlign: 'left' }}>
+              Bank-Grade <span className="text-gradient">Security</span>
+            </h2>
+            <p className="hero-subtitle" style={{ marginBottom: '32px' }}>
+              Your data's privacy is our highest priority. Every report submitted goes through multiple layers of encryption before it reaches the authorities.
+            </p>
+            
+            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <CheckCircle2 size={24} color="var(--accent-purple)" />
+                <span style={{ fontSize: '1.1rem' }}>256-bit AES Encryption</span>
+              </li>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <CheckCircle2 size={24} color="var(--accent-purple)" />
+                <span style={{ fontSize: '1.1rem' }}>Anonymous Reporting Options</span>
+              </li>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <CheckCircle2 size={24} color="var(--accent-purple)" />
+                <span style={{ fontSize: '1.1rem' }}>Tamper-proof Digital Evidence</span>
+              </li>
+            </ul>
           </div>
         </div>
       </section>

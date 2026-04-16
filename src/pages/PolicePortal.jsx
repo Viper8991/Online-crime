@@ -13,7 +13,7 @@ import {
   Pie,
   Cell
 } from 'recharts';
-import { Shield, LayoutDashboard, FileText, CheckCircle, AlertCircle, Search, Filter } from 'lucide-react';
+import { Shield, LayoutDashboard, FileText, CheckCircle, AlertCircle, Search, Filter, X } from 'lucide-react';
 
 const PolicePortal = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -21,6 +21,7 @@ const PolicePortal = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [complaints, setComplaints] = useState([]);
+  const [selectedCase, setSelectedCase] = useState(null);
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -46,6 +47,16 @@ const PolicePortal = () => {
     } else {
       setError('Invalid Officer ID or Password');
     }
+  };
+
+  const handleStatusChange = (id, newStatus) => {
+    // Update local storage
+    const savedComplaints = JSON.parse(localStorage.getItem('safeguard_complaints') || '[]');
+    const updatedStorage = savedComplaints.map(c => c.id === id ? { ...c, status: newStatus } : c);
+    localStorage.setItem('safeguard_complaints', JSON.stringify(updatedStorage));
+    
+    // Update local state
+    setComplaints(prev => prev.map(c => c.id === id ? { ...c, status: newStatus } : c));
   };
 
   // Mock data for charts
@@ -275,8 +286,16 @@ const PolicePortal = () => {
                   </td>
                   <td style={{ padding: '16px' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <button className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Accept</button>
-                      <button className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Details</button>
+                      {complaint.status === 'Pending' && (
+                        <>
+                          <button onClick={() => handleStatusChange(complaint.id, 'In Progress')} className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Accept</button>
+                          <button onClick={() => handleStatusChange(complaint.id, 'Declined')} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem', color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.5)' }}>Decline</button>
+                        </>
+                      )}
+                      {complaint.status === 'In Progress' && (
+                        <button onClick={() => handleStatusChange(complaint.id, 'Resolved')} className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem', background: '#22c55e' }}>Mark Resolved</button>
+                      )}
+                      <button onClick={() => setSelectedCase(complaint)} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Details</button>
                     </div>
                   </td>
                 </tr>
@@ -285,6 +304,83 @@ const PolicePortal = () => {
           </table>
         </div>
       </div>
+
+      {/* Case Details Modal */}
+      {selectedCase && (
+        <div style={{
+          position: 'fixed',
+          top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(2, 6, 23, 0.8)',
+          backdropFilter: 'blur(8px)',
+          WebkitBackdropFilter: 'blur(8px)',
+          zIndex: 9999,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '24px'
+        }}>
+          <div className="glass-card animate-fade-in" style={{ width: '100%', maxWidth: '700px', padding: '32px', position: 'relative' }}>
+            <button 
+              onClick={() => setSelectedCase(null)} 
+              style={{ position: 'absolute', top: '24px', right: '24px', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
+            >
+              <X size={24} />
+            </button>
+            <h2 style={{ marginBottom: '8px', fontSize: '1.5rem' }}>Case Details</h2>
+            <p className="text-secondary" style={{ marginBottom: '32px' }}>Complaint ID: <strong>{selectedCase.id}</strong></p>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}>
+              <div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Complainant Name</p>
+                <p style={{ fontWeight: '600' }}>{selectedCase.fullName}</p>
+              </div>
+              <div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Contact Details</p>
+                <p style={{ fontWeight: '500' }}>{selectedCase.email}</p>
+                <p style={{ fontWeight: '500' }}>{selectedCase.phoneNumber}</p>
+              </div>
+              <div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Crime Category</p>
+                <p style={{ fontWeight: '500' }}>{selectedCase.crimeType}</p>
+              </div>
+              <div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Incident Location</p>
+                <p style={{ fontWeight: '500' }}>{selectedCase.location || 'N/A'}</p>
+              </div>
+              <div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Date/Time Reported</p>
+                <p style={{ fontWeight: '500' }}>{selectedCase.dateReported ? new Date(selectedCase.dateReported).toLocaleDateString() : 'N/A'}</p>
+              </div>
+              <div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Current Status</p>
+                <span style={{ 
+                      background: selectedCase.status === 'Resolved' ? 'rgba(34, 197, 94, 0.1)' : 
+                                 selectedCase.status === 'In Progress' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(239, 68, 68, 0.1)', 
+                      color: selectedCase.status === 'Resolved' ? '#22c55e' : 
+                             selectedCase.status === 'In Progress' ? '#f59e0b' : '#ef4444', 
+                      padding: '4px 10px', 
+                      borderRadius: '4px', 
+                      fontSize: '0.85rem',
+                      fontWeight: '600'
+                    }}>
+                      {selectedCase.status || 'Unassigned'}
+                    </span>
+              </div>
+            </div>
+            
+            <div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>Detailed Description</p>
+              <div style={{ background: 'rgba(255,255,255,0.05)', padding: '16px', borderRadius: '8px', border: '1px solid var(--glass-border)', lineHeight: '1.6', color: '#e5e7eb' }}>
+                {selectedCase.description}
+              </div>
+            </div>
+            
+            <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'flex-end', borderTop: '1px solid var(--glass-border)', paddingTop: '24px' }}>
+              <button onClick={() => setSelectedCase(null)} className="btn btn-outline">Close View</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

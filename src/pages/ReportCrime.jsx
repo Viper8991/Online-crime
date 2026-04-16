@@ -4,6 +4,7 @@ import { Send, CheckCircle, Upload, AlertCircle } from 'lucide-react';
 const ReportCrime = () => {
   const [submitted, setSubmitted] = useState(false);
   const [complaintId, setComplaintId] = useState('');
+  const [files, setFiles] = useState([]);
   const [formData, setFormData] = useState({
     fullName: '',
     phoneNumber: '',
@@ -20,6 +21,12 @@ const ReportCrime = () => {
       ...prev,
       [name]: value
     }));
+  };
+
+  const handleFileChange = (e) => {
+    if (e.target.files) {
+      setFiles(Array.from(e.target.files));
+    }
   };
 
   const handleSubmit = (e) => {
@@ -54,6 +61,7 @@ const ReportCrime = () => {
       incidentDate: '',
       description: ''
     });
+    setFiles([]);
   };
 
   if (submitted) {
@@ -189,7 +197,8 @@ const ReportCrime = () => {
 
           <div className="form-group">
             <label>Upload Evidence (Images or Video)</label>
-            <div className="upload-box" style={{ 
+            <label className="upload-box" style={{ 
+              display: 'block',
               border: '2px dashed var(--glass-border)', 
               borderRadius: '8px', 
               padding: '32px', 
@@ -197,9 +206,20 @@ const ReportCrime = () => {
               cursor: 'pointer'
             }}>
               <Upload size={32} className="text-secondary" style={{ marginBottom: '12px' }} />
-              <p className="text-secondary">Click or drag files to upload documents, photos or videos</p>
-              <input type="file" multiple style={{ display: 'none' }} />
-            </div>
+              {files.length > 0 ? (
+                <div style={{ color: 'var(--accent-blue)' }}>
+                  <p style={{ fontWeight: 'bold' }}>{files.length} file(s) selected:</p>
+                  <ul style={{ listStyleType: 'none', padding: 0, marginTop: '8px' }}>
+                    {files.map((file, idx) => (
+                      <li key={idx} style={{ fontSize: '0.85rem' }}>{file.name}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="text-secondary">Click or drag files to upload documents, photos or videos</p>
+              )}
+              <input type="file" multiple style={{ display: 'none' }} onChange={handleFileChange} />
+            </label>
           </div>
 
           <div style={{ marginTop: '40px' }}>
